@@ -1,0 +1,94 @@
+{
+  "upstream": "609778ec06e3d3c36a6344392c84d4140f13fcca",
+  "seed": 3407,
+  "start_epoch": 3,
+  "completed_epochs": 4,
+  "environment_steps": 1600,
+  "replay_before": 1200,
+  "replay_after": 1600,
+  "optimizer_steps": {
+    "option_policy": 16,
+    "dual_lam": 16,
+    "traj_encoder_0": 16,
+    "traj_encoder_1": 16,
+    "traj_encoder_2": 16,
+    "dist_predictor": 16,
+    "qf": 16,
+    "log_alpha": 16
+  },
+  "networks": {
+    "actor": {
+      "parameters": 1087501,
+      "changed": true,
+      "finite_parameters": true,
+      "finite_gradients": true
+    },
+    "critic1": {
+      "parameters": 1082369,
+      "changed": true,
+      "finite_parameters": true,
+      "finite_gradients": true
+    },
+    "critic2": {
+      "parameters": 1082369,
+      "changed": true,
+      "finite_parameters": true,
+      "finite_gradients": true
+    },
+    "target1": {
+      "parameters": 1082369,
+      "changed": true,
+      "finite_parameters": true,
+      "finite_gradients": null
+    },
+    "target2": {
+      "parameters": 1082369,
+      "changed": true,
+      "finite_parameters": true,
+      "finite_gradients": null
+    },
+    "log_alpha": {
+      "parameters": 1,
+      "changed": true,
+      "finite_parameters": true,
+      "finite_gradients": true
+    },
+    "dynamics": {
+      "parameters": 2175013,
+      "changed": true,
+      "finite_parameters": true,
+      "finite_gradients": true
+    },
+    "log_lambda": {
+      "parameters": 1,
+      "changed": true,
+      "finite_parameters": true,
+      "finite_gradients": true
+    },
+    "encoder0": {
+      "parameters": 2117637,
+      "changed": true,
+      "finite_parameters": true,
+      "finite_gradients": true
+    },
+    "encoder1": {
+      "parameters": 2119685,
+      "changed": true,
+      "finite_parameters": true,
+      "finite_gradients": true
+    },
+    "encoder2": {
+      "parameters": 2115589,
+      "changed": true,
+      "finite_parameters": true,
+      "finite_gradients": true
+    }
+  },
+  "python": "3.8.20",
+  "platform": "macOS-14.2.1-arm64-arm-64bit",
+  "torch": "2.0.1",
+  "numpy": "1.24.3",
+  "cuda": null,
+  "device": "cpu",
+  "gpu_peak_allocated_bytes": null
+}

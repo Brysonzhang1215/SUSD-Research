@@ -1,0 +1,7 @@
+{
+  "n_epochs": 50,
+  "use_gpu": 1,
+  "n_epochs_per_log": 1,
+  "eval_record_video": 0,
+  "n_epochs_per_pkl_update": 0
+}

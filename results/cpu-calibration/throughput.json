@@ -1,0 +1,49 @@
+{
+  "profile": "gunner-cpu-calibration",
+  "training_seed": 3407,
+  "device": "Apple M1 Pro CPU",
+  "memory_GiB": 16,
+  "cpu_cores": 8,
+  "elapsed_sampling_s": 0.637873649597168,
+  "elapsed_update_s": 23.099283933639526,
+  "measurement_completed_epochs": [
+    25,
+    26,
+    27,
+    28
+  ],
+  "steps_in_window": 1600,
+  "update_cycles_in_window": 200,
+  "collection_steps_per_s": 2508.3337444812732,
+  "update_cycles_per_s": 8.658277051988597,
+  "replay_bytes_per_transition": 741,
+  "replay_array_bytes_at_capacity_1M": 741000000,
+  "final_calibration_snapshot_bytes": 137338230,
+  "price_checked_UTC": "2026-12-11",
+  "Runpod_secure_RTX_4090_US_IL_1_USD_per_hour": 0.89,
+  "disk_and_volume_USD_per_hour_730h_month": 0.0053424657534246744,
+  "forecast_extra_fraction": 0.2,
+  "forecast": [
+    {
+      "scenario": "CPU_rates_as_proxy",
+      "updates_per_s": 8.658277051988597,
+      "hours_per_seed": 19.734766084829968,
+      "USD_per_seed": 17.669374127458724,
+      "USD_for_three": 53.00812238237617
+    },
+    {
+      "scenario": "hypothetical_GPU",
+      "updates_per_s": 25,
+      "hours_per_seed": 7.182228041330973,
+      "USD_per_seed": 6.430553764128663,
+      "USD_for_three": 19.29166129238599
+    },
+    {
+      "scenario": "hypothetical_GPU",
+      "updates_per_s": 50,
+      "hours_per_seed": 3.8568947079976397,
+      "USD_per_seed": 3.4532416180099417,
+      "USD_for_three": 10.359724854029825
+    }
+  ]
+}

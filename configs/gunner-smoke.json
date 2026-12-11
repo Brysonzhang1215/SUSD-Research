@@ -1,0 +1,12 @@
+{
+  "n_epochs": 3,
+  "use_gpu": 0,
+  "n_parallel": 1,
+  "sac_min_buffer_size": 400,
+  "sac_max_buffer_size": 2000,
+  "trans_optimization_epochs": 4,
+  "n_epochs_per_eval": 0,
+  "n_epochs_per_log": 1,
+  "eval_record_video": 0,
+  "n_epochs_per_pkl_update": 0
+}

@@ -1,0 +1,8 @@
+test_curiosity_and_uniform_reward (test_gunner.GunnerContract) ... ok
+test_environment_and_prior (test_gunner.GunnerContract) ... ok
+test_joint_encoder_step (test_gunner.GunnerContract) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.038s
+
+OK

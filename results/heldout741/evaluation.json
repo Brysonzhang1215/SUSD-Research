@@ -1,0 +1,19 @@
+{
+  "policy_file": "option_policy3.pt",
+  "policy_sha256": "495aa628b502232e20c7df8cca8c95e85c7c9e9f9bbdb86b8441e038237a19cb",
+  "seeds": [
+    {
+      "eval_seed": 741,
+      "steps": 400,
+      "unique_base_positions": 387,
+      "release_bins_visited": 367,
+      "paper_bins_visited": 333,
+      "steps_with_factor_change": [
+        398,
+        394,
+        385
+      ],
+      "trajectory_sha256": "2d13bda8bd469fe9de71056feccfce4c578334221b74635ca9c2733f34969c5e"
+    }
+  ]
+}

@@ -1,0 +1,461 @@
+diff --git a/envs/moma_2d/moma_2d_downstream_env.py b/envs/moma_2d/moma_2d_downstream_env.py
+index 2b7f6bc2d032947bf0cfb54946330f93d10ac340..a47cbe0b7403bb897b5246639c9affb2b09c5427 100644
+--- a/envs/moma_2d/moma_2d_downstream_env.py
++++ b/envs/moma_2d/moma_2d_downstream_env.py
+@@ -27,12 +27,12 @@ def to_one_hot(idx, num_classes):
+ class MoMa2DGymDSEnv(MoMa2DGymEnv):
+ 	"""Custom Environment that follows gym interface"""
+ 
+-	def __init__(self, max_step, show_empty, version):
++	def __init__(self, max_step, show_empty, version, custom_order=None):
+ 		self.version = version
+-		super(MoMa2DGymDSEnv, self).__init__(max_step, show_empty)
++		super(MoMa2DGymDSEnv, self).__init__(max_step, custom_order=custom_order, show_empty=show_empty)
+ 
+-		obs_low = np.array([0]*17 + [-self.view_limit, 0], dtype=np.float32)
+-		obs_high = np.array([1]*12 + [self.limit]*4 + [self.gripper_limit, self.view_limit, 1000], dtype=np.float32)
++		obs_low = np.append(self.permute_state(self.observation_space.low), 0).astype(np.float32)
++		obs_high = np.append(self.permute_state(self.observation_space.high), 1).astype(np.float32)
+ 		self.observation_space = spaces.Box(low=obs_low, high=obs_high, shape=(19,), dtype=np.float32)
+ 
+ 		# obs_low = np.array([0]*13, dtype=np.float32) # DELETE THIS!!!
+diff --git a/garaged/src/garage/np/algos/__init__.py b/garaged/src/garage/np/algos/__init__.py
+index ed65f42131ca9b3b036fbe6e599b11e5f8e1406b..3f7846fce21bfd533bd9abe014231a4001a6c46c 100644
+--- a/garaged/src/garage/np/algos/__init__.py
++++ b/garaged/src/garage/np/algos/__init__.py
+@@ -1,10 +1,19 @@
+ """Reinforcement learning algorithms which use NumPy as a numerical backend."""
+-from garage.np.algos.cem import CEM
+-from garage.np.algos.cma_es import CMAES
+ from garage.np.algos.meta_rl_algorithm import MetaRLAlgorithm
+ from garage.np.algos.nop import NOP
+ from garage.np.algos.rl_algorithm import RLAlgorithm
+ 
++
++def __getattr__(name):
++    # These two optional algorithms import the TensorFlow sampler.
++    if name == 'CEM':
++        from garage.np.algos.cem import CEM
++        return CEM
++    if name == 'CMAES':
++        from garage.np.algos.cma_es import CMAES
++        return CMAES
++    raise AttributeError(name)
++
+ __all__ = [
+     'RLAlgorithm',
+     'CEM',
+diff --git a/garagei/sampler/option_multiprocessing_sampler.py b/garagei/sampler/option_multiprocessing_sampler.py
+index 71521a20f5e0caf65f265dbf3da6976116c82daa..698fca0d6b2629ad4f42e6a5ab055e30bfba352d 100644
+--- a/garagei/sampler/option_multiprocessing_sampler.py
++++ b/garagei/sampler/option_multiprocessing_sampler.py
+@@ -1,5 +1,6 @@
+ """A multiprocessing sampler which avoids waiting as much as possible."""
+ import itertools
++from queue import Empty
+ import torch.multiprocessing as mp
+ import multiprocessing.dummy as mpd
+ from collections import defaultdict
+@@ -82,6 +83,15 @@ class OptionMultiprocessingSampler(MultiprocessingSampler):
+     def from_worker_factory(cls, worker_factory, agents, make_env, **kwargs):
+         return cls(worker_factory, agents, make_env, **kwargs)
+ 
++    def _receive_worker_message(self):
++        while True:
++            try:
++                return self._to_sampler.get(timeout=5)
++            except Empty:
++                failed = [i for i, worker in enumerate(self._workers) if not worker.is_alive()]
++                if failed:
++                    raise RuntimeError(f"Sampler workers exited before returning a trajectory: {failed}")
++
+     def obtain_exact_trajectories(self,
+                                   n_traj_per_workers,
+                                   agent_update,
+@@ -114,7 +124,7 @@ class OptionMultiprocessingSampler(MultiprocessingSampler):
+             while any(
+                     len(trajectories[i]) < n_traj_per_workers[i]
+                     for i in range(self._factory.n_workers)):
+-                tag, contents = self._to_sampler.get()
++                tag, contents = self._receive_worker_message()
+ 
+                 if tag == 'trajectory':
+                     pbar.update(1)
+@@ -146,7 +156,7 @@ class OptionMultiprocessingSampler(MultiprocessingSampler):
+             for i in range(self._factory.n_workers):
+                 self._to_worker[i].put_nowait(
+                     ('get_attrs', get_attrs))
+-                tag, contents = self._to_sampler.get()
++                tag, contents = self._receive_worker_message()
+                 assert tag == 'attr_dict'
+                 for k, v in contents.items():
+                     infos[k].append(v)
+diff --git a/iod/susd.py b/iod/susd.py
+index 2f1debb0fdafc10cae1a9db1f8eb08556668bde1..86922f44d863c7df5fd2ab6c1935e48f3383cbb3 100644
+--- a/iod/susd.py
++++ b/iod/susd.py
+@@ -203,8 +203,7 @@ class SUSD(IOD):
+             return {}
+ 
+         for i in range(self._trans_optimization_epochs):
+-            if i == 0 and runner.step_itr % 50 == 0:
+-                self.do_print = True
++            self.do_print = i == 0 and runner.step_itr % 50 == 0
+ 
+             tensors = {}
+ 
+@@ -218,6 +217,8 @@ class SUSD(IOD):
+             self._update_rewards(tensors, v)
+             self._optimize_op(runner, tensors, v)
+         
++        if hasattr(runner, 'record_update'):
++            runner.record_update(tensors, v)
+         print("Train Modules")
+         return tensors
+ 
+@@ -226,7 +227,10 @@ class SUSD(IOD):
+ 
+         losses_te = tensors['LossTe']
+         te_keys = [f'traj_encoder_{i}' for i in range(len(losses_te))]
+-        self._gradient_descent(losses_te, optimizer_keys=te_keys)
++        # All entries are the same joint objective on the same forward graph.
++        self._optimizer.zero_grad(keys=te_keys)
++        losses_te[0].backward()
++        self._optimizer.step(keys=te_keys)
+ 
+         if self.dual_reg:
+             self._update_loss_dual_lam(tensors, internal_vars)
+diff --git a/src/child_policy_env_gunner.py b/src/child_policy_env_gunner.py
+index 4ce2376aee55de4bf0f4c81ec2b20346f625eadb..d0ecef43afcd783bfdb5fd041ff7b91c42510e79 100644
+--- a/src/child_policy_env_gunner.py
++++ b/src/child_policy_env_gunner.py
+@@ -43,11 +43,11 @@ class ChildPolicyEnvGunner(gym.Wrapper):
+             self.cp_discrete = cp_dict['discrete']
+ 
+             if mode == 0: # susd
+-                self.cp_N = getattr(cp_dict, 'N', 1) # susd (3)
++                self.cp_N = cp_dict.get('N', 1) # susd (3)
+                 self.cp_discrete = cp_discrete # DISCRETE
+ 
+             else: # dsd-baselines
+-                self.cp_N = getattr(cp_dict, 'N', 1) # baselines
++                self.cp_N = cp_dict.get('N', 1) # baselines
+ 
+         self.child_policy.eval()
+         
+@@ -73,7 +73,7 @@ class ChildPolicyEnvGunner(gym.Wrapper):
+ 
+     def get_full_state(self, obs):
+         full_obs = np.concatenate([obs, self.env.get_additional_states()])
+-        return full_obs
++        return full_obs.astype(self.observation_space.dtype, copy=False)
+     
+     
+     def reset(self, **kwargs):
+@@ -89,7 +89,7 @@ class ChildPolicyEnvGunner(gym.Wrapper):
+         cp_action = cp_action.copy()
+         if not self.cp_discrete:
+             if self.cp_unit_length:
+-                cp_action = cp_action / cp_action_norm
++                cp_action = cp_action / cp_action_norm if cp_action_norm else cp_action
+             else:
+                 cp_action = cp_action * self.cp_action_range
+         else:
+diff --git a/src/pretrain.py b/src/pretrain.py
+index f91693bc18497048b83b4e0b737c7e32f138a28d..bcd51c2895530208c8b9e082f5908a139dc032bf 100644
+--- a/src/pretrain.py
++++ b/src/pretrain.py
+@@ -39,7 +39,7 @@ from garage.experiment.deterministic import set_seed
+ from garage.torch.distributions import TanhNormal
+ 
+ from garagei.replay_buffer.path_buffer_ex import PathBufferEx
+-from garagei.experiment.option_local_runner import OptionLocalRunner
++from research_runner import ResearchRunner, gunner_config
+ from garagei.sampler.option_multiprocessing_sampler import OptionMultiprocessingSampler
+ from garagei.torch.modules.with_encoder import WithEncoder, Encoder
+ from garagei.torch.modules.gaussian_mlp_module_ex import GaussianMLPTwoHeadedModuleEx, GaussianMLPIndependentStdModuleEx, GaussianMLPModuleEx
+@@ -66,11 +66,11 @@ else:
+ # args = SUSDParticle()
+ # args = SUSDHalfCheetahConfig()
+ # args = SUSDGunner()
+-args = SUSDEldenKitchen()
++args = gunner_config(SUSDGunner())
+ # args = SUSDAntConfig()
+ 
+ 
+-@wrap_experiment(log_dir=get_log_dir(args), name=get_exp_name(args)[0])
++@wrap_experiment(log_dir=os.environ["SUSD_OUTPUT"], use_existing_dir=True, name=get_exp_name(args)[0])
+ def run(ctxt=None):
+     if args.use_wandb:
+         if wandb_api_key:
+@@ -84,36 +84,12 @@ def run(ctxt=None):
+         torch.set_num_threads(args.n_thread)
+ 
+     set_seed(args.seed)
+-    runner = OptionLocalRunner(ctxt)
+-
+-    # args.resume = True
+-    # args.resume_path = "exp/DSD/sd000_1753356503_kitchen_franka_metra"
+-    if args.resume:
+-        dowel.logger.log(f"Resuming from checkpoint: {args.resume_path}")
+-        restored_train_args = runner.restore(
+-            from_dir=args.resume_path,
+-            make_env=functools.partial(make_env, args=args, max_path_length=args.max_path_length),
+-            from_epoch='last',
+-        )
+-
+-        # set new saving arguments 
+-        runner._algo.n_epochs_per_pkl_update = 1000 # params
+-        runner._algo.n_epochs_per_save = 1000 # phi encoder
+-        runner._algo.n_epochs_per_pt_save = 1000 # option policy
+-        # runner._algo.n_epochs_per_log = 1 # save logs
+-        # runner._algo.n_epochs_per_eval = 1 # save eval
+-        # runner._algo._trans_optimization_epochs = 20
+-        # runner._algo.csd_logs = []
+-        # print(runner._algo.csd_logs)
+-        # exit()
+-
+-        runner.train(n_epochs=restored_train_args.n_epochs, batch_size=restored_train_args.batch_size)
+-        return
+-
+-
+-
++    runner = ResearchRunner(ctxt, args)
+     max_path_length = args.max_path_length
+     contextualized_make_env = functools.partial(make_env, args=args, max_path_length=max_path_length)
++    if args.resume:
++        runner.continue_run(contextualized_make_env)
++        return
+     env = contextualized_make_env()
+ 
+     example_ob = env.reset()
+@@ -455,7 +431,7 @@ def run(ctxt=None):
+     )
+ 
+     algo.option_policy.to(device)
+-    runner.train(n_epochs=args.n_epochs, batch_size=args.traj_batch_size)
++    runner.run_to_budget()
+ 
+ 
+ if __name__ == '__main__':
+diff --git a/src/train.py b/src/train.py
+index 8183a8f4047b2c6c6b8ff1786a1b36fa395f8f8f..6bd428640089194e457322dc56884944e43489bd 100644
+--- a/src/train.py
++++ b/src/train.py
+@@ -11,7 +11,7 @@ import dowel_wrapper
+ assert dowel_wrapper is not None
+ import dowel
+ 
+-from garagei.experiment.option_local_runner import OptionLocalRunner
++from research_runner import ResearchRunner, gunner_config
+ from garage.experiment.deterministic import set_seed
+ from garage import wrap_experiment
+ from garagei.torch.optimizers.optimizer_group_wrapper import OptimizerGroupWrapper
+@@ -26,23 +26,10 @@ from garage.torch.distributions import TanhNormal
+ from garagei.torch.policies.policy_ex import PolicyEx
+ 
+ from iod.sac import SAC
+-from iod.ppo import PPO
+ # from src.child_policy_env import ChildPolicyEnv
+-from src.child_policy_env_particle import ChildPolicyEnvParticle
+ from src.child_policy_env_gunner import ChildPolicyEnvGunner
+-from src.child_policy_env_elden_kitchen import ChildPolicyEnvEldenKitchen
+ from src.conf import SUSDConfig
+ from src.utils import get_exp_name, get_log_dir
+-from downstream_tasks.downstream_kitchen import DownstreamKitchen
+-from envs.elden_kitchen.elden_kitchen import elden_kitchen, EldenKitchen
+-
+-
+-
+-from pettingzoo.mpe import simple_heterogenous_v3
+-from pettingzoo.utils.wrappers.centralized_wrapper import (CentralizedWrapper,
+-                                                               DownstreamCentralizedWrapper,
+-                                                               SequentialDSWrapper)
+-from envs.mp.particle import Particle
+ from envs.moma_2d.moma_2d_downstream_env import MoMa2DGymDSEnv
+ from envs.moma_2d.moma_2d_gym_env import MoMa2DGymEnv
+ 
+@@ -448,7 +435,7 @@ def get_causal_vector(task_diff):
+ method = "susd_gunner" # ["susd_gunner", "baseline_gunner"]
+ 
+ if method == "susd_gunner":
+-    args = SUSDHighLevelGunnerConfig()
++    args = gunner_config(SUSDHighLevelGunnerConfig())
+ else:
+     args = BaseHighLevelGunnerConfig()
+ 
+@@ -458,6 +445,8 @@ if args.env == "particle":
+ 
+ def make_env(max_path_length):
+     if args.env == "particle":
++        from pettingzoo.mpe import simple_heterogenous_v3
++        from pettingzoo.utils.wrappers.centralized_wrapper import DownstreamCentralizedWrapper, SequentialDSWrapper
+         env = simple_heterogenous_v3.parallel_env(
+             render_mode='rgb_array',
+             max_cycles=1000,
+@@ -472,11 +461,12 @@ def make_env(max_path_length):
+         env.reset(seed=0)
+         
+     elif args.env == "kitchen_franka":
+-        env =  DownstreamKitchen(tasks_to_complete=args.all_tasks, terminate_on_tasks_completed=True, render_mode="rgb_array", custom_order=args.custom_order)
++        from downstream_tasks.downstream_kitchen import DownstreamKitchen
++        env = DownstreamKitchen(tasks_to_complete=args.all_tasks, terminate_on_tasks_completed=True, render_mode="rgb_array", custom_order=args.custom_order)
+ 
+     elif args.env == "gunner":
+-        env = MoMa2DGymEnv(max_step=1000, custom_order=args.custom_order)
+-        env = MoMa2DGymDSEnv(version=args.downstream_task, show_empty=True, max_step=1000)
++        env = MoMa2DGymDSEnv(version=args.downstream_task, show_empty=True, max_step=1000,
++                            custom_order=args.custom_order)
+     
+     elif args.env == "elden_kitchen":
+         # ['BiP', 'MiP', 'PoS_ToS', 'BiP_PoS', 'MiP_PoS']
+@@ -492,6 +482,7 @@ def make_env(max_path_length):
+             downstream_task = 5
+         elif args.downstream_task == "elden_PoT":
+             downstream_task = 6
++        from envs.elden_kitchen.elden_kitchen import elden_kitchen, EldenKitchen
+         env = elden_kitchen(reward_scale=1.0, horizon=250, render=False, downstream_task=downstream_task)
+         env = EldenKitchen(env, custom_order=args.custom_order)
+ 
+@@ -503,6 +494,7 @@ def make_env(max_path_length):
+ 
+ 
+     if args.env == "particle":
++        from src.child_policy_env_particle import ChildPolicyEnvParticle
+         env = ChildPolicyEnvParticle(
+                 env,
+                 cp_dict,
+@@ -525,6 +517,7 @@ def make_env(max_path_length):
+                 cp_multitask=args.cp_multitask,
+                 cp_discrete=args.discrete)
+     elif args.env == "elden_kitchen":
++        from src.child_policy_env_elden_kitchen import ChildPolicyEnvEldenKitchen
+         env = ChildPolicyEnvEldenKitchen(
+                 env,
+                 cp_dict,
+@@ -536,7 +529,7 @@ def make_env(max_path_length):
+     return env
+ 
+ 
+-@wrap_experiment(log_dir=get_log_dir(args), name=get_exp_name(args)[0])
++@wrap_experiment(log_dir=os.environ["SUSD_OUTPUT"], use_existing_dir=True, name=get_exp_name(args)[0])
+ def run(ctxt=None):
+     if args.n_thread is not None:
+         torch.set_num_threads(args.n_thread)
+@@ -553,7 +546,7 @@ def run(ctxt=None):
+ 
+ 
+     set_seed(args.seed) # args.seed (100 for another seed)
+-    runner = OptionLocalRunner(ctxt)
++    runner = ResearchRunner(ctxt, args)
+ 
+ 
+     max_path_length = args.max_path_length
+@@ -561,6 +554,9 @@ def run(ctxt=None):
+         max_path_length *= args.cp_multi_step
+ 
+     contextualized_make_env = functools.partial(make_env, max_path_length=max_path_length)
++    if args.resume:
++        runner.continue_run(contextualized_make_env)
++        return
+     env = contextualized_make_env()
+ 
+     if args.algo in ['sac', 'ppo']:
+@@ -733,6 +729,7 @@ def run(ctxt=None):
+         algo = SAC(**algo_kwargs, **sac_args)
+         
+     elif args.algo == 'ppo':
++        from iod.ppo import PPO
+         algo = PPO(
+             **algo_kwargs,
+             vf=vf,
+@@ -755,7 +752,7 @@ def run(ctxt=None):
+         )
+ 
+     algo.option_policy.to(device)
+-    runner.train(n_epochs=args.n_epochs, batch_size=args.traj_batch_size)
++    runner.run_to_budget()
+ 
+ 
+ if __name__ == '__main__':
+diff --git a/src/utils.py b/src/utils.py
+index b062fd134a1cad8c06f3580615a83364234e1855..c55dc66caa475d76573d06ee626ff89dba9fa6a6 100644
+--- a/src/utils.py
++++ b/src/utils.py
+@@ -2,34 +2,17 @@ import datetime
+ import os
+ import socket
+ import sys
+-import gymnasium as gym
+ import torch
+ import numpy as np
+ from garagei.torch.q_functions.continuous_mlp_q_function_ex import ContinuousMLPQFunctionEx
+ from garagei.torch.modules.parameter_module import ParameterModule
+ 
+-from torchvision import transforms
+-import torch
+-
+-from slot_attention.data import CLEVRDataModule
+-from slot_attention.model import SlotAttentionModel
+-from slot_attention.params import SlotAttentionParams
+-from slot_attention.method import SlotAttentionMethod
+-from slot_attention.utils import rescale
+-
+-
+ from garage.experiment.experiment import get_metadata
+ from garagei.envs.consistent_normalized_env import consistent_normalize
+ from iod.utils import get_normalizer_preset
+ from envs.moma_2d.moma_2d_gym_env import MoMa2DGymEnv
+ 
+ 
+-from pettingzoo.mpe import simple_heterogenous_v3
+-from pettingzoo.utils.wrappers.centralized_wrapper import (CentralizedWrapper,
+-                                                               DownstreamCentralizedWrapper,
+-                                                               SequentialDSWrapper)
+-from envs.mp.particle import Particle
+-
+ import global_context
+ 
+ EXP_DIR = 'exp'
+@@ -137,6 +120,7 @@ def make_env(args, max_path_length):
+         env = KitchenFranka(base_env, custom_order=custom_order)
+ 
+     elif args.env == "fetch":
++        import gymnasium as gym
+         from envs.mujoco.fetch import FetchEnvironment
+ 
+         custom_order = [
+@@ -155,6 +139,10 @@ def make_env(args, max_path_length):
+         env = FetchEnvironment(base_env, custom_order=custom_order)
+ 
+     elif args.env == "particle":     
++        from pettingzoo.mpe import simple_heterogenous_v3
++        from pettingzoo.utils.wrappers.centralized_wrapper import CentralizedWrapper
++        from envs.mp.particle import Particle
++
+         if args.use_image:
+             image_encoder = load_img_encoder('cuda')
+         else:
+@@ -251,6 +239,12 @@ def make_q_function(input_dim, action_dim, master_dims, nonlinearity, alpha):
+ 
+ 
+ def load_model():
++    from torchvision import transforms
++    from slot_attention.data import CLEVRDataModule
++    from slot_attention.model import SlotAttentionModel
++    from slot_attention.params import SlotAttentionParams
++    from slot_attention.method import SlotAttentionMethod
++    from slot_attention.utils import rescale
+     ckpt_path = "slot_attention/slot_attention-epoch=99.ckpt"
+     params = SlotAttentionParams()
+ 
+@@ -294,6 +288,9 @@ def load_model():
+ 
+ 
+ def get_image_embeddings(img, method):
++    from torchvision import transforms
++    from slot_attention.params import SlotAttentionParams
++    from slot_attention.utils import rescale
+     params = SlotAttentionParams()
+     clevr_transform = transforms.Compose(
+             [

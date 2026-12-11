@@ -1,0 +1,230 @@
+{
+  "gunner": {
+    "observations": 18,
+    "actions": 6,
+    "cuts": [
+      0,
+      6,
+      13,
+      18
+    ],
+    "skill_dim": 6,
+    "actor": 1087501,
+    "each_critic_or_target": 1082369,
+    "encoder_by_factor": [
+      2117637,
+      2119685,
+      2115589
+    ],
+    "dynamics": 2175013,
+    "log_alpha": 1,
+    "log_lambda": 1,
+    "additional_critics": 0,
+    "additional_target_critics": 0,
+    "total_including_targets": 13944903,
+    "module_weight_MiB": 53.19558334350586,
+    "rollout_workers": 8,
+    "steps_per_epoch": 400,
+    "training_steps": 4000000,
+    "update_cycles": 498800,
+    "adam_steps": 3990400
+  },
+  "elden_kitchen": {
+    "observations": 142,
+    "actions": 4,
+    "cuts": [
+      0,
+      33,
+      55,
+      73,
+      92,
+      114,
+      128,
+      142
+    ],
+    "skill_dim": 14,
+    "actor": 1218569,
+    "each_critic_or_target": 1215489,
+    "encoder_by_factor": [
+      2172933,
+      2150405,
+      2142213,
+      2144261,
+      2150405,
+      2134021,
+      2134021
+    ],
+    "dynamics": 2683165,
+    "log_alpha": 1,
+    "log_lambda": 1,
+    "additional_critics": 0,
+    "additional_target_critics": 0,
+    "total_including_targets": 23791951,
+    "module_weight_MiB": 90.75909042358398,
+    "rollout_workers": 8,
+    "steps_per_epoch": 400,
+    "training_steps": 4000000,
+    "update_cycles": 498800,
+    "adam_steps": 5985600
+  },
+  "particle": {
+    "observations": 70,
+    "actions": 20,
+    "cuts": [
+      0,
+      7,
+      14,
+      21,
+      28,
+      35,
+      42,
+      49,
+      56,
+      63,
+      70
+    ],
+    "skill_dim": 20,
+    "actor": 1183785,
+    "each_critic_or_target": 1164289,
+    "encoder_by_factor": [
+      2119685,
+      2119685,
+      2119685,
+      2119685,
+      2119685,
+      2119685,
+      2119685,
+      2119685,
+      2119685,
+      2119685
+    ],
+    "dynamics": 2388109,
+    "log_alpha": 1,
+    "log_lambda": 1,
+    "additional_critics": 10,
+    "additional_target_critics": 10,
+    "total_including_targets": 52711682,
+    "module_weight_MiB": 201.07910919189453,
+    "rollout_workers": 8,
+    "steps_per_epoch": 400,
+    "training_steps": 4000000,
+    "update_cycles": 498800,
+    "adam_steps": 12470000
+  },
+  "ant": {
+    "observations": 29,
+    "actions": 8,
+    "cuts": [
+      0,
+      7,
+      10,
+      14,
+      21,
+      29
+    ],
+    "skill_dim": 10,
+    "actor": 1106961,
+    "each_critic_or_target": 1099777,
+    "encoder_by_factor": [
+      2119685,
+      2111493,
+      2113541,
+      2119685,
+      2121733
+    ],
+    "dynamics": 2220091,
+    "log_alpha": 1,
+    "log_lambda": 1,
+    "additional_critics": 0,
+    "additional_target_critics": 0,
+    "total_including_targets": 18312299,
+    "module_weight_MiB": 69.85587692260742,
+    "rollout_workers": 8,
+    "steps_per_epoch": 1600,
+    "training_steps": 16000000,
+    "update_cycles": 499700,
+    "adam_steps": 4997000
+  },
+  "ant_paper_one_factor": {
+    "observations": 29,
+    "actions": 8,
+    "cuts": [
+      0,
+      29
+    ],
+    "skill_dim": 2,
+    "actor": 1098769,
+    "each_critic_or_target": 1091585,
+    "encoder_by_factor": [
+      2164741
+    ],
+    "dynamics": 2220091,
+    "log_alpha": 1,
+    "log_lambda": 1,
+    "additional_critics": 0,
+    "additional_target_critics": 0,
+    "total_including_targets": 9849943,
+    "module_weight_MiB": 37.57455062866211,
+    "rollout_workers": 8,
+    "steps_per_epoch": 1600,
+    "training_steps": 16000000,
+    "update_cycles": 499700,
+    "adam_steps": 2998200
+  },
+  "half_cheetah": {
+    "observations": 18,
+    "actions": 6,
+    "cuts": [
+      0,
+      2,
+      16,
+      18
+    ],
+    "skill_dim": 6,
+    "actor": 1087501,
+    "each_critic_or_target": 1082369,
+    "encoder_by_factor": [
+      2109445,
+      2134021,
+      2109445
+    ],
+    "dynamics": 2175013,
+    "log_alpha": 1,
+    "log_lambda": 1,
+    "additional_critics": 0,
+    "additional_target_critics": 0,
+    "total_including_targets": 13944903,
+    "module_weight_MiB": 53.19558334350586,
+    "rollout_workers": 4,
+    "steps_per_epoch": 1600,
+    "training_steps": 16000000,
+    "update_cycles": 499700,
+    "adam_steps": 3997600
+  },
+  "half_cheetah_paper_one_factor": {
+    "observations": 18,
+    "actions": 6,
+    "cuts": [
+      0,
+      18
+    ],
+    "skill_dim": 2,
+    "actor": 1083405,
+    "each_critic_or_target": 1078273,
+    "encoder_by_factor": [
+      2142213
+    ],
+    "dynamics": 2175013,
+    "log_alpha": 1,
+    "log_lambda": 1,
+    "additional_critics": 0,
+    "additional_target_critics": 0,
+    "total_including_targets": 9713725,
+    "module_weight_MiB": 37.0549201965332,
+    "rollout_workers": 4,
+    "steps_per_epoch": 1600,
+    "training_steps": 16000000,
+    "update_cycles": 499700,
+    "adam_steps": 2998200
+  }
+}

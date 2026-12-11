@@ -1,0 +1,6 @@
+{
+  "downstream_task": "lim",
+  "use_gpu": 1,
+  "eval_record_video": 0,
+  "n_epochs_per_pkl_update": 1000
+}

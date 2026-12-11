@@ -1,0 +1,2 @@
+configs/gunner.patch -text -whitespace
+results/**/*.csv -text whitespace=cr-at-eol

@@ -1,0 +1,15 @@
+.bootstrap/
+.venv/
+upstream/
+runs/
+.cache/
+__pycache__/
+*.py[cod]
+*.pkl
+*.pt
+*.pth
+*.npz
+*.npy
+*.env
+.env*
+.DS_Store

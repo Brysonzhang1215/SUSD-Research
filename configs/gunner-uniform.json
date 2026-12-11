@@ -1,0 +1,7 @@
+{
+  "n_epochs": 10000,
+  "use_gpu": 1,
+  "susd_ablation_mode": 2,
+  "n_epochs_per_pkl_update": 1000,
+  "eval_record_video": 0
+}

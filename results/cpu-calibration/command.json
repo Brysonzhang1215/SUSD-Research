@@ -1,0 +1,21 @@
+{
+  "upstream": "609778ec06e3d3c36a6344392c84d4140f13fcca",
+  "config": {
+    "n_epochs": 28,
+    "use_gpu": 0,
+    "sac_max_buffer_size": 15000,
+    "n_epochs_per_log": 1,
+    "eval_record_video": 0,
+    "n_epochs_per_pkl_update": 0,
+    "seed": 3407
+  },
+  "arguments": [
+    "configs/gunner-cpu-calibration.json",
+    "--seed",
+    "3407",
+    "--output",
+    "runs/cpu-calibration"
+  ],
+  "python": "3.8.20 (default, Oct  2 2024, 16:12:59) \n[Clang 18.1.8 ]",
+  "module": "src.pretrain"
+}

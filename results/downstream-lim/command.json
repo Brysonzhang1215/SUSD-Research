@@ -1,0 +1,33 @@
+{
+  "upstream": "609778ec06e3d3c36a6344392c84d4140f13fcca",
+  "config": {
+    "downstream_task": "lim",
+    "use_gpu": 0,
+    "n_epochs": 3,
+    "n_parallel": 1,
+    "max_path_length": 10,
+    "sac_min_buffer_size": 10,
+    "sac_max_buffer_size": 512,
+    "trans_optimization_epochs": 2,
+    "n_epochs_per_eval": 1,
+    "num_random_trajectories": 2,
+    "n_epochs_per_log": 1,
+    "eval_record_video": 0,
+    "n_epochs_per_pkl_update": 0,
+    "cp_path": "runs/cpu-3407/option_policy3.pt",
+    "seed": 3407
+  },
+  "arguments": [
+    "configs/gunner-downstream-smoke.json",
+    "--output",
+    "runs/downstream-lim",
+    "--seed",
+    "3407",
+    "--child-policy",
+    "runs/cpu-3407/option_policy3.pt",
+    "--task",
+    "lim"
+  ],
+  "python": "3.8.20 (default, Oct  2 2024, 16:12:59) \n[Clang 18.1.8 ]",
+  "module": "src.train"
+}

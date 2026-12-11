@@ -1,0 +1,67 @@
+{
+  "upstream": "609778ec06e3d3c36a6344392c84d4140f13fcca",
+  "seed": 3407,
+  "start_epoch": 0,
+  "completed_epochs": 3,
+  "environment_steps": 30,
+  "replay_before": 0,
+  "replay_after": 30,
+  "optimizer_steps": {
+    "qf": 6,
+    "log_alpha": 6,
+    "option_policy": 6
+  },
+  "networks": {
+    "actor": {
+      "parameters": 1082381,
+      "changed": true,
+      "finite_parameters": true,
+      "finite_gradients": true
+    },
+    "critic1": {
+      "parameters": 1077249,
+      "changed": true,
+      "finite_parameters": true,
+      "finite_gradients": true
+    },
+    "critic2": {
+      "parameters": 1077249,
+      "changed": true,
+      "finite_parameters": true,
+      "finite_gradients": true
+    },
+    "target1": {
+      "parameters": 1077249,
+      "changed": true,
+      "finite_parameters": true,
+      "finite_gradients": null
+    },
+    "target2": {
+      "parameters": 1077249,
+      "changed": true,
+      "finite_parameters": true,
+      "finite_gradients": null
+    },
+    "log_alpha": {
+      "parameters": 1,
+      "changed": true,
+      "finite_parameters": true,
+      "finite_gradients": true
+    },
+    "frozen_child": {
+      "parameters": 1087501,
+      "changed": false,
+      "finite_parameters": true,
+      "finite_gradients": null
+    }
+  },
+  "python": "3.8.20",
+  "platform": "macOS-14.2.1-arm64-arm-64bit",
+  "torch": "2.0.1",
+  "numpy": "1.24.3",
+  "cuda": null,
+  "device": "cpu",
+  "gpu_peak_allocated_bytes": null,
+  "task": "lim",
+  "primitive_environment_steps": 150
+}

@@ -1,0 +1,29 @@
+{
+  "upstream": "609778ec06e3d3c36a6344392c84d4140f13fcca",
+  "patch_sha256": "6094bf6c5ccf978523c51baf225fe76351d1ccb19a5fb30a7fe85bd2ce1e0cbc",
+  "python": "3.8.20",
+  "torch": "2.0.1",
+  "system": "macOS-14.2.1-arm64-arm-64bit",
+  "pip_check": "No broken requirements found.",
+  "pip_freeze_matches_gunner_lock": true,
+  "command": [
+    "configs/gunner-smoke.json",
+    "--seed",
+    "3407",
+    "--output",
+    "runs/clean-oracle"
+  ],
+  "environment_steps": 1200,
+  "optimizer_steps": {
+    "option_policy": 12,
+    "dual_lam": 12,
+    "traj_encoder_0": 12,
+    "traj_encoder_1": 12,
+    "traj_encoder_2": 12,
+    "dist_predictor": 12,
+    "qf": 12,
+    "log_alpha": 12
+  },
+  "policy_sha256": "495aa628b502232e20c7df8cca8c95e85c7c9e9f9bbdb86b8441e038237a19cb",
+  "matches_first_local_policy": true
+}

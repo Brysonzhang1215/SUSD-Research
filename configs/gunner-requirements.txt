@@ -1,0 +1,20 @@
+# Direct dependencies used by the official state-vector Gunner training path.
+akro==0.0.8
+better-exceptions==0.3.3
+click==8.1.3
+cloudpickle==1.3.0
+gym==0.17.2
+gymnasium==0.28.1
+joblib==1.2.0
+matplotlib==3.7.1
+moviepy==1.0.3
+numpy==1.24.3
+psutil==5.9.5
+python-dotenv==1.0.1
+scikit-learn==1.2.2
+scipy==1.10.1
+setproctitle==1.3.2
+tabulate==0.9.0
+tensorboardX==2.6
+torch==2.0.1
+wandb==0.15.4

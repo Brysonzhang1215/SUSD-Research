@@ -1,0 +1,4 @@
+EvalOp/AverageDiscountedReturn,EvalOp/AverageReturn,EvalOp/CompletionRate,EvalOp/DiffMaxMinReturn,EvalOp/Iteration,EvalOp/MaxReturn,EvalOp/MinReturn,EvalOp/NumTrajs,EvalOp/StdReturn,TimeTotal,TotalEnvSteps,TotalEpoch
+0.0,0.0,1.0,0.0,0,0.0,0.0,2,0.0,0.09088993072509766,0,0
+0.0,0.0,1.0,0.0,1,0.0,0.0,2,0.0,0.39529967308044434,10,1
+0.0,0.0,1.0,0.0,2,0.0,0.0,2,0.0,0.5912089347839355,20,2
